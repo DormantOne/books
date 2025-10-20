@@ -1,0 +1,1397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Prymis: The Clock & The Thirst</title>
+<style>
+:root{
+  --deep-purple:#1a0b2e;
+  --mid-purple:#2d1b4e;
+  --accent-teal:#00d4aa;
+  --accent-brass:#d4a574;
+  --accent-glow:#8b5cf6;
+  --dark-bg:#0f0a1e;
+  --panel-bg:#1a1028;
+  --border:#3d2966;
+  --text:#e8e4f0;
+  --text-dim:#9b8fb8;
+  --success:#10b981;
+  --warning:#ef4444;
+  --glow:0 0 20px rgba(139,92,246,.4);
+  --glow-brass:0 0 15px rgba(212,165,116,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:linear-gradient(135deg,var(--deep-purple) 0%,var(--dark-bg) 100%);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.6;
+}
+
+/* Header */
+.header{
+  background:var(--panel-bg);
+  border-bottom:2px solid var(--border);
+  padding:20px 24px;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+.header h1{
+  font-size:2rem;
+  background:linear-gradient(135deg,var(--accent-brass),var(--accent-teal));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:2px;
+  text-shadow:0 0 30px rgba(139,92,246,.5);
+}
+.header .subtitle{
+  color:var(--text-dim);
+  font-size:.95rem;
+  margin-top:4px;
+  font-style:italic;
+}
+
+/* Layout */
+.container{
+  display:grid;
+  grid-template-columns:minmax(400px,1fr) minmax(450px,1.2fr);
+  gap:20px;
+  padding:20px;
+  max-width:1800px;
+  margin:0 auto;
+}
+.panel{
+  background:var(--panel-bg);
+  border:1px solid var(--border);
+  border-radius:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.panel-header{
+  background:var(--mid-purple);
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+  font-weight:600;
+  font-size:1.1rem;
+  color:var(--accent-brass);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.panel-body{
+  padding:20px;
+  overflow-y:auto;
+  flex:1;
+}
+
+/* Tabs */
+.tabs{
+  display:flex;
+  background:var(--deep-purple);
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;
+}
+.tab{
+  padding:12px 20px;
+  cursor:pointer;
+  color:var(--text-dim);
+  border-bottom:2px solid transparent;
+  transition:all .3s;
+  font-size:.95rem;
+  white-space:nowrap;
+}
+.tab:hover{
+  color:var(--accent-teal);
+  background:rgba(0,212,170,.05);
+}
+.tab.active{
+  color:var(--accent-brass);
+  border-bottom-color:var(--accent-brass);
+  background:var(--panel-bg);
+}
+.tab-content{
+  display:none;
+  padding:20px;
+  overflow-y:auto;
+  max-height:calc(100vh - 200px);
+}
+.tab-content.active{
+  display:block;
+}
+
+/* Form Elements */
+fieldset{
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:16px;
+  margin-bottom:20px;
+  background:rgba(45,27,78,.3);
+}
+legend{
+  color:var(--accent-brass);
+  font-weight:600;
+  padding:0 10px;
+  font-size:1rem;
+}
+label{
+  display:block;
+  margin:10px 0;
+  cursor:pointer;
+  color:var(--text);
+}
+input[type="checkbox"],input[type="radio"]{
+  margin-right:10px;
+  cursor:pointer;
+  accent-color:var(--accent-teal);
+}
+input[type="text"],input[type="number"],textarea,select{
+  width:100%;
+  background:var(--dark-bg);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:10px;
+  border-radius:6px;
+  font-size:.95rem;
+  font-family:inherit;
+}
+textarea{
+  min-height:120px;
+  resize:vertical;
+  font-family:'Courier New',monospace;
+}
+textarea.small{
+  min-height:80px;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;
+  border-color:var(--accent-teal);
+  box-shadow:0 0 0 2px rgba(0,212,170,.2);
+}
+.input-group{
+  margin:12px 0;
+}
+.input-label{
+  display:block;
+  color:var(--text-dim);
+  font-size:.9rem;
+  margin-bottom:4px;
+}
+
+/* Buttons */
+button{
+  padding:12px 24px;
+  border:none;
+  border-radius:8px;
+  font-size:1rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .3s;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  justify-content:center;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent-teal),#00a889);
+  color:var(--dark-bg);
+  box-shadow:var(--glow);
+}
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 30px rgba(0,212,170,.6);
+}
+.btn-brass{
+  background:linear-gradient(135deg,var(--accent-brass),#c99860);
+  color:var(--dark-bg);
+  box-shadow:var(--glow-brass);
+}
+.btn-brass:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 30px rgba(212,165,116,.6);
+}
+.btn-ghost{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text);
+}
+.btn-ghost:hover{
+  background:var(--mid-purple);
+  border-color:var(--accent-brass);
+}
+.btn-small{
+  padding:8px 16px;
+  font-size:.9rem;
+}
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+/* AI Launchers */
+.ai-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:10px;
+  margin-top:16px;
+}
+.ai-btn{
+  padding:10px 16px;
+  font-size:.9rem;
+  background:var(--mid-purple);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:6px;
+  cursor:pointer;
+  transition:all .3s;
+  position:relative;
+}
+.ai-btn:hover{
+  background:var(--accent-glow);
+  border-color:var(--accent-teal);
+  transform:scale(1.05);
+  box-shadow:0 0 20px rgba(139,92,246,.5);
+}
+.ai-btn::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:6px;
+  opacity:0;
+  background:radial-gradient(circle,rgba(0,212,170,.2),transparent);
+  transition:opacity .3s;
+}
+.ai-btn:hover::before{
+  opacity:1;
+}
+
+/* Output */
+.output-area{
+  background:var(--dark-bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:20px;
+  max-height:400px;
+  overflow-y:auto;
+  font-family:'Courier New',monospace;
+  font-size:.9rem;
+  white-space:pre-wrap;
+  color:var(--accent-teal);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.5);
+}
+.output-placeholder{
+  color:var(--text-dim);
+  font-style:italic;
+}
+
+/* Toast */
+.toast{
+  position:fixed;
+  bottom:30px;
+  right:30px;
+  background:var(--success);
+  color:white;
+  padding:16px 24px;
+  border-radius:8px;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+  opacity:0;
+  transform:translateY(100px);
+  transition:all .4s;
+  z-index:200;
+  font-weight:600;
+}
+.toast.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* Scene List */
+.scene-item{
+  background:var(--dark-bg);
+  padding:12px;
+  margin:8px 0;
+  border-radius:6px;
+  border-left:3px solid var(--accent-brass);
+}
+.scene-title{
+  color:var(--accent-brass);
+  font-weight:600;
+  margin-bottom:4px;
+}
+.scene-desc{
+  color:var(--text-dim);
+  font-size:.85rem;
+}
+
+/* Character toggles */
+.char-item{
+  background:rgba(0,212,170,.05);
+  padding:10px;
+  margin:8px 0;
+  border-radius:6px;
+  border-left:3px solid var(--accent-teal);
+}
+.char-name{
+  color:var(--accent-teal);
+  font-weight:600;
+}
+
+/* Presets */
+.preset-item{
+  background:var(--dark-bg);
+  padding:12px;
+  margin:8px 0;
+  border-radius:6px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* Modal */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  z-index:300;
+  align-items:center;
+  justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.modal.show{
+  display:flex;
+}
+.modal-content{
+  background:var(--panel-bg);
+  border:2px solid var(--accent-brass);
+  border-radius:12px;
+  padding:30px;
+  max-width:700px;
+  width:90%;
+  box-shadow:0 8px 40px rgba(0,0,0,.6), 0 0 0 1px var(--border);
+  max-height:90vh;
+  overflow-y:auto;
+}
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+.modal-title{
+  font-size:1.4rem;
+  color:var(--accent-brass);
+  font-weight:600;
+}
+.modal-close{
+  background:transparent;
+  border:none;
+  color:var(--text-dim);
+  font-size:1.8rem;
+  cursor:pointer;
+  padding:0;
+  width:32px;
+  height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:4px;
+}
+.modal-close:hover{
+  background:var(--mid-purple);
+  color:var(--text);
+}
+.modal-body{
+  margin-bottom:20px;
+}
+.modal-prompt{
+  background:var(--dark-bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:16px;
+  max-height:300px;
+  overflow-y:auto;
+  font-family:'Courier New',monospace;
+  font-size:.85rem;
+  color:var(--accent-teal);
+  white-space:pre-wrap;
+  margin-bottom:16px;
+}
+.modal-info{
+  color:var(--text-dim);
+  font-size:.9rem;
+  margin-bottom:16px;
+  padding:12px;
+  background:rgba(0,212,170,.1);
+  border-left:3px solid var(--accent-teal);
+  border-radius:4px;
+}
+.modal-actions{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+/* Edit items */
+.edit-section{
+  margin-bottom:20px;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.edit-section:last-child{
+  border-bottom:none;
+}
+.edit-title{
+  color:var(--accent-teal);
+  font-weight:600;
+  font-size:1rem;
+  margin-bottom:8px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--dark-bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-brass)}
+
+/* Responsive */
+@media(max-width:1200px){
+  .container{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>⚙ PRYMIS ⚙</h1>
+    <div class="subtitle">The Clock & The Thirst — Story Prompt Generator</div>
+  </div>
+
+  <div class="container">
+    <!-- LEFT PANEL -->
+    <div class="panel">
+      <div class="tabs">
+        <div class="tab active" data-tab="config">Story Config</div>
+        <div class="tab" data-tab="characters">Edit Characters</div>
+        <div class="tab" data-tab="scenes">Edit Scenes</div>
+        <div class="tab" data-tab="images">Image Prompts</div>
+        <div class="tab" data-tab="advanced">Advanced</div>
+        <div class="tab" data-tab="presets">Presets</div>
+      </div>
+
+      <!-- TAB: Story Config -->
+      <div class="tab-content active" data-content="config">
+        <fieldset>
+          <legend>Characters</legend>
+          <div id="char-toggles"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Scenes to Include</legend>
+          <div id="scene-toggles"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Themes & Focus</legend>
+          <label><input type="checkbox" class="theme-toggle" data-theme="consent" checked> Consent vs Curiosity (No Disassembly Clause)</label>
+          <label><input type="checkbox" class="theme-toggle" data-theme="ambiguity" checked> Ambiguity Allowed (spirit as thirst)</label>
+          <label><input type="checkbox" class="theme-toggle" data-theme="ethics" checked> Ethics of Invention</label>
+          <label><input type="checkbox" class="theme-toggle" data-theme="minds" checked> Different Cognitive Styles (silent/anxious/externalized)</label>
+          <label><input type="checkbox" class="theme-toggle" data-theme="personhood" checked> Vicky's Personhood & Inner Life</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Output Format</legend>
+          <div class="input-group">
+            <label class="input-label">Scene Type</label>
+            <select id="output-type">
+              <option value="first">First Scene Only</option>
+              <option value="specific">Specific Scene (choose above)</option>
+              <option value="full">Full Story Arc</option>
+              <option value="character">Character Study</option>
+              <option value="custom">Custom Request</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Target Word Count</label>
+            <input type="number" id="word-count" value="2000" min="500" max="10000" step="100">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Style Notes (optional)</label>
+            <textarea id="style-notes" placeholder="E.g., 'Focus on Vicky's internal anxiety' or 'Victorian noir atmosphere'" class="small"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Story Paste-In (optional)</legend>
+          <div class="input-group">
+            <label class="input-label">Paste existing story segment to continue/analyze</label>
+            <textarea id="story-paste" placeholder="Paste story text here..." class="small"></textarea>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- TAB: Edit Characters -->
+      <div class="tab-content" data-content="characters">
+        <div id="char-editors"></div>
+        <button class="btn-brass btn-small" id="reset-chars-btn">Reset All Characters to Defaults</button>
+      </div>
+
+      <!-- TAB: Edit Scenes -->
+      <div class="tab-content" data-content="scenes">
+        <div id="scene-editors"></div>
+        <button class="btn-brass btn-small" id="reset-scenes-btn">Reset All Scenes to Defaults</button>
+      </div>
+
+      <!-- TAB: Image Prompts -->
+      <div class="tab-content" data-content="images">
+        <fieldset>
+          <legend>Image Generation Prompts</legend>
+          <div class="input-group">
+            <label class="input-label">Vicky Portrait</label>
+            <textarea id="img-vicky">A delicate steampunk android woman with Victorian dress, brass and crystal components visible at joints, ethereal and over-feeling expression, dark Victorian study background, spirit photography aesthetic with blank center glow, detailed mechanical clockwork, moody lighting, cinematic composition</textarea>
+          </div>
+          <div class="input-group">
+            <label class="input-label">The Detective</label>
+            <textarea id="img-detective">Methodical Victorian detective with pocket metronome, dying quietly, precise demeanor, fog-lit study, dark coat, slightly autistic-coded mannerisms, gaunt features, compassionate eyes, moody atmospheric lighting, noir photography style</textarea>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Vale Study Scene</label>
+            <textarea id="img-study">Victorian study with crossbar bolt on door, speaking tube visible, compass showing magnetic lean, iron filings pattern on desk, dark wood paneling, gaslight ambiance, forensic evidence layout, noir detective atmosphere, steampunk elements</textarea>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Séance Scene</label>
+            <textarea id="img-seance">Victorian séance in drawing room, spirit board spelling DIN, ghostly atmosphere, assembled mourners, spirit photographer's flash illuminating the scene, steampunk android sitting motionless among humans, eerie glow, period accurate details</textarea>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Custom Image Prompt</label>
+            <textarea id="img-custom" placeholder="Describe your custom scene..."></textarea>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- TAB: Advanced -->
+      <div class="tab-content" data-content="advanced">
+        <fieldset>
+          <legend>Edit Base Prompt Template</legend>
+          <div class="input-group">
+            <label class="input-label">Core Story Introduction</label>
+            <textarea id="base-intro" rows="6">You are participating in a creative writing contest. The premise is "The Clock & The Thirst" - a Victorian steampunk detective mystery.
+
+LOGLINE: Late-Victorian London. A methodical detective and Vicky, a delicate, over-feeling steampunk android who does not drink, investigate an "impossible" death: a politician found in a bolted study with a pistol. Séances, speaking tubes, magnets, and a museum manuscript point to a staged room—and to the larger question of what counts as a soul.</textarea>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Canon Facts (locked elements)</label>
+            <textarea id="base-canon" rows="8">CANON FACTS (must maintain):
+• The note said "noise"; the widow insists he always wrote "din"
+• Door's crossbar bolt was slid from inside; window latch untouched
+• Method: magnet on string pulled through speaking tubes slid the bolt; magnet withdrawn; residual magnetization remains
+• Proofs: compass leans at bolt; iron filings make fern pointing to tube; black enamel flake; rosin dust in tube cap
+• Verdict: suicide with accomplice (secretary staged lock at victim's request)
+• Vicky's rules: Mind your crown (twice is change); never drink; shun magnets
+• Recurring whispers: "Din, not noise." "Calm without truth is quiet harm."</textarea>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Writing Guidelines</label>
+            <textarea id="base-guidelines" rows="6">WRITING GUIDELINES:
+• Keep canon facts stable (method, verdict, "din")
+• Use one strong sensory detail per beat
+• Short actions, occasional inner line, then move
+• Show respect: neurodivergence and Vicky's personhood are strengths, not jokes
+• Show don't tell
+• Plainness over purple: let props do the poetry</textarea>
+          </div>
+        </fieldset>
+        <button class="btn-brass btn-small" id="reset-advanced-btn">Reset to Defaults</button>
+      </div>
+
+      <!-- TAB: Presets -->
+      <div class="tab-content" data-content="presets">
+        <fieldset>
+          <legend>Save/Load Configuration</legend>
+          <div class="input-group">
+            <label class="input-label">Preset Name</label>
+            <input type="text" id="preset-name" placeholder="E.g., 'Full Mystery Arc' or 'Vicky Character Study'">
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn-primary btn-small" id="save-preset-btn">Save Preset</button>
+            <button class="btn-ghost btn-small" id="download-config-btn">Download JSON</button>
+            <label class="btn-ghost btn-small" style="margin:0;cursor:pointer">
+              Upload JSON
+              <input type="file" id="upload-json" accept=".json" style="display:none">
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Saved Presets</legend>
+          <div id="preset-list"></div>
+        </fieldset>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel">
+      <div class="panel-header">Generated Contest Prompt</div>
+      <div class="panel-body">
+        <div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary" id="generate-btn">⚙ Generate Prompt</button>
+          <button class="btn-brass" id="copy-btn">📋 Copy to Clipboard</button>
+        </div>
+
+        <div class="output-area" id="output">
+<span class="output-placeholder">Configure your story settings on the left, then click "Generate Prompt" to create your contest submission prompt.
+
+The generated prompt will include all selected characters, scenes, themes, and your custom parameters.</span>
+        </div>
+
+        <fieldset style="margin-top:20px">
+          <legend>Launch to AI Platforms</legend>
+          <div class="ai-grid">
+            <button class="ai-btn" data-platform="claude">Claude</button>
+            <button class="ai-btn" data-platform="gpt4">GPT-4</button>
+            <button class="ai-btn" data-platform="gemini">Gemini</button>
+            <button class="ai-btn" data-platform="grok">Grok</button>
+            <button class="ai-btn" data-platform="deepseek">DeepSeek</button>
+            <button class="ai-btn" data-platform="copilot">Copilot</button>
+            <button class="ai-btn" data-platform="perplexity">Perplexity</button>
+          </div>
+          <div style="margin-top:12px;color:var(--text-dim);font-size:.85rem">
+            Prompt will be copied to clipboard and platform will open in new tab
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">✓ Copied to clipboard</div>
+
+  <!-- AI Launch Modal -->
+  <div class="modal" id="ai-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-platform-name">Launch to AI</div>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-info">
+          ✓ Prompt copied to clipboard! Paste it into the AI platform when it opens.
+        </div>
+        <div class="modal-prompt" id="modal-prompt"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="modal-launch-btn">🚀 Open Platform</button>
+        <button class="btn-brass" id="modal-copy-again">📋 Copy Again</button>
+        <button class="btn-ghost" id="modal-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  'use strict';
+
+  // Default character data
+  const DEFAULT_CHARACTERS = {
+    vicky: {
+      name: 'VICKY (assistant detective; steampunk android, she/her)',
+      desc: 'Built by an anonymous clockmaker using a vibrating coupler (geometrically novel gearwork with special crystals that resonate).\nReads Royal Society papers obsessively; fascinated by cells ("spirit = thirst").\nRules from maker: mind your crown (2nd head blow alters tuning); never drink; shun magnets.\nUndercover edge: can be utterly still (no breath/pulse); perfect recall; tender curiosity.\nCore ache: aura plates show blank center; she longs anyway.'
+    },
+    detective: {
+      name: 'THE DETECTIVE (human, methodical, dying quietly)',
+      desc: 'Precise, spare; keeps time with a pocket metronome; slightly on spectrum, coughs blood, denies it.\nDrafted Vicky after seeing her exonerate a dockhand as Mechanical Witness.\nWrote Fog Row No Disassembly Clause (consent, witness, magnets surrendered).\nBelief: proof is love; names things plainly; protects Vicky from aether bros.'
+    },
+    eleanor: {
+      name: 'ELEANOR VALE (widow)',
+      desc: 'Steel-calm; knows her husband voice.\nHosts the post-mortem séance to reach him; refuses tidy lies.\nKeeps the word DIN as the true memorial.'
+    },
+    ash: {
+      name: 'MR. ASH (private secretary; accomplice)',
+      desc: 'Precise, devout believer in civic calm.\nLearned the magnet-through-tube trick; wrote the word noise.\nCut a map leaf from the museum manuscript (Starfall Heath) to help.'
+    },
+    harwick: {
+      name: 'PROF. HARWICK (weapons committee; magnetism)',
+      desc: 'Brilliant, opportunistic; smells of filings; wants the rail work to proceed.\nLimits: will not harm civilians; will rationalize most else.'
+    },
+    corvina: {
+      name: 'MADAME CORVINA (medium, leaving for Paris)',
+      desc: 'Showwoman with a grain of real; tells Vicky: Spirit is thirst.'
+    },
+    helt: {
+      name: 'MR. HELT (spirit photographer)',
+      desc: 'Tinkerer; his plates show Vicky blank center, but exposure problem at edges due to metal/ceramic nature.'
+    },
+    penhaligon: {
+      name: 'ADA PENHALIGON (Royal Museum Keeper of Firearms)',
+      desc: 'Dry, ethical; ally; confirms access logs and protects the collections.'
+    },
+    aether: {
+      name: 'AETHER COLLEGIUM (wolves in coats)',
+      desc: 'Dr. Voss (velvet authority), Mr. Sykes (coils and filings), Mr. Finn (eager junior).\nWant Vicky principle (and pieces). Boundaries only under pressure.'
+    },
+    crane: {
+      name: 'ALDRICH CRANE (insurance assessor)',
+      desc: 'Polite, clinical; pushes soundness angles; motive is money, not murder.'
+    },
+    bellweather: {
+      name: 'CONSTANCE BELLWEATHER (spiritualist editor)',
+      desc: 'Sincere skeptic; loves ambiguity; calls out cheats; hears subtext.'
+    }
+  };
+
+  const DEFAULT_SCENES = {
+    fog_night: {
+      title: 'Opening — Fog Row Station, Evening',
+      desc: 'Introduce Vicky and the Detective at their cramped Fog Row outpost. Establish their dynamic: his methodical silence, her anxious inner monologue. Rules frame on wall. The pocket metronome. Her fascination with Royal Society journals on cells. A quiet moment before the case arrives.'
+    },
+    arrival: {
+      title: 'Eleanor Arrives — The Widow at the Door',
+      desc: 'Eleanor Vale knocks. Steel-calm but determined. Her husband Simon found dead in his locked study. She needs answers, not comfort. The Detective agrees to investigate. Vicky observes Eleanor carefully - notes her certainty about something being wrong.'
+    },
+    study_initial: {
+      title: 'Vale Study — Initial Investigation',
+      desc: 'First examination of the locked room. Crossbar bolt slid from inside, window latch untouched. Body with pistol (silent railgun he was developing). A note on the desk. The impossible nature of the scene becomes clear.'
+    },
+    seance: {
+      title: 'Vale House — Post-mortem Séance',
+      desc: 'Eleanor hosts a séance to reach Simon. Sherry to tea to Vicky: I do not drink. Helt flash captures spirit photographs. Ouija board writes a word. The overly sensitive compass (new aether suspended needle) behaves strangely near the speaking tube. Vicky flinches - magnets.'
+    },
+    proof: {
+      title: 'Vale Study — Forensic Proof',
+      desc: 'Daylight return. Compass lean at the bolt. Iron filings make a fern pattern pointing to the speaking tube. Black enamel flake. Rosin dust in the tube cap. Demonstration from back parlor: a magnet on a string can pull the bolt through the tube. Residual magnetization remains.'
+    },
+    museum: {
+      title: 'Royal Museum — Firearms and MS 4178',
+      desc: 'Investigating Simon background. Odd weapons cases including the bench rail prototype. MS 4178: ancient manuscript about vibrating couplers - the principle behind Vicky. Acrostics hint at Starfall Heath. A map leaf has been cut out. Penhaligon confirms access log.'
+    },
+    aether_arrive: {
+      title: 'Fog Row — Aether Men Arrive',
+      desc: 'The Aether Collegium appears asking questions about the manuscript and Vicky herself. Dr. Voss velvet authority, Mr. Sykes with his coils, young Mr. Finn eager. They want the principle. Magnet surrender enforced by the Detective. Boundaries tested.'
+    },
+    confrontation: {
+      title: 'Confrontation — The Truth Emerges',
+      desc: 'Ash (the secretary) admits his role. Simon fired the weapon himself. Ash staged the locked room afterward using the magnet trick. The word written was changed. Why: to void insurance, protect the city from scandal about the weapons work, stop the profit machine. A suicide with an accomplice.'
+    },
+    coda: {
+      title: 'Coda — Plain Ledger and Whisper',
+      desc: 'Report filed: self-inflicted firearm; lock staged by secretary. Eleanor keeps her truth - the word that mattered. A quiet moment between Vicky and the Detective. The whisper: Calm without truth is quiet harm. Vicky returns to her journals on animalcules, still wondering about souls.'
+    },
+    starfall: {
+      title: 'Starfall Heath (optional)',
+      desc: 'Meteor iron; origin of the coupler; eerie, not explained. Optional side quest location.'
+    },
+    darkroom: {
+      title: 'Helt Darkroom (optional)',
+      desc: 'Plates drip; someone tries the latch. Optional atmospheric beat.'
+    }
+  };
+
+  // Load from localStorage or use defaults
+  function loadCharacters() {
+    const stored = localStorage.getItem('prymis_characters');
+    return stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_CHARACTERS));
+  }
+
+  function loadScenes() {
+    const stored = localStorage.getItem('prymis_scenes');
+    return stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_SCENES));
+  }
+
+  function saveCharacters(chars) {
+    localStorage.setItem('prymis_characters', JSON.stringify(chars));
+  }
+
+  function saveScenes(scenes) {
+    localStorage.setItem('prymis_scenes', JSON.stringify(scenes));
+  }
+
+  let CHARACTERS = loadCharacters();
+  let SCENES = loadScenes();
+
+  // State
+  let currentPrompt = '';
+
+  // Build character toggles
+  function buildCharacterToggles() {
+    const container = document.getElementById('char-toggles');
+    container.innerHTML = '';
+    
+    Object.keys(CHARACTERS).forEach(function(key) {
+      const char = CHARACTERS[key];
+      const div = document.createElement('div');
+      div.className = 'char-item';
+      const checked = ['vicky', 'detective', 'eleanor', 'ash'].includes(key) ? 'checked' : '';
+      div.innerHTML = '<label><input type="checkbox" class="char-toggle" data-char="' + key + '" ' + checked + '> <span class="char-name">' + char.name + '</span></label>';
+      container.appendChild(div);
+    });
+  }
+
+  // Build scene toggles
+  function buildSceneToggles() {
+    const container = document.getElementById('scene-toggles');
+    container.innerHTML = '';
+    
+    Object.keys(SCENES).forEach(function(key) {
+      const scene = SCENES[key];
+      const div = document.createElement('div');
+      div.className = 'scene-item';
+      const checked = ['fog_night', 'arrival', 'study_initial', 'seance', 'proof', 'museum', 'confrontation', 'coda'].includes(key) ? 'checked' : '';
+      div.innerHTML = '<label><input type="checkbox" class="scene-toggle" data-scene="' + key + '" ' + checked + '> <div class="scene-title">' + scene.title + '</div></label><div class="scene-desc">' + scene.desc + '</div>';
+      container.appendChild(div);
+    });
+  }
+
+  // Build character editors
+  function buildCharacterEditors() {
+    const container = document.getElementById('char-editors');
+    container.innerHTML = '';
+    
+    Object.keys(CHARACTERS).forEach(function(key) {
+      const char = CHARACTERS[key];
+      const section = document.createElement('div');
+      section.className = 'edit-section';
+      
+      const title = document.createElement('div');
+      title.className = 'edit-title';
+      title.textContent = char.name;
+      
+      const nameInput = document.createElement('div');
+      nameInput.className = 'input-group';
+      nameInput.innerHTML = '<label class="input-label">Character Name/Title</label><input type="text" class="char-name-input" data-char="' + key + '" value="' + char.name.replace(/"/g, '&quot;') + '">';
+      
+      const descInput = document.createElement('div');
+      descInput.className = 'input-group';
+      descInput.innerHTML = '<label class="input-label">Character Description</label><textarea class="char-desc-input" data-char="' + key + '">' + char.desc + '</textarea>';
+      
+      section.appendChild(title);
+      section.appendChild(nameInput);
+      section.appendChild(descInput);
+      container.appendChild(section);
+    });
+    
+    // Add event listeners
+    document.querySelectorAll('.char-name-input').forEach(function(input) {
+      input.addEventListener('change', function() {
+        CHARACTERS[this.dataset.char].name = this.value;
+        saveCharacters(CHARACTERS);
+        buildCharacterToggles();
+      });
+    });
+    
+    document.querySelectorAll('.char-desc-input').forEach(function(textarea) {
+      textarea.addEventListener('change', function() {
+        CHARACTERS[this.dataset.char].desc = this.value;
+        saveCharacters(CHARACTERS);
+      });
+    });
+  }
+
+  // Build scene editors
+  function buildSceneEditors() {
+    const container = document.getElementById('scene-editors');
+    container.innerHTML = '';
+    
+    Object.keys(SCENES).forEach(function(key) {
+      const scene = SCENES[key];
+      const section = document.createElement('div');
+      section.className = 'edit-section';
+      
+      const heading = document.createElement('div');
+      heading.className = 'edit-title';
+      heading.textContent = scene.title;
+      
+      const titleInput = document.createElement('div');
+      titleInput.className = 'input-group';
+      titleInput.innerHTML = '<label class="input-label">Scene Title</label><input type="text" class="scene-title-input" data-scene="' + key + '" value="' + scene.title.replace(/"/g, '&quot;') + '">';
+      
+      const descInput = document.createElement('div');
+      descInput.className = 'input-group';
+      descInput.innerHTML = '<label class="input-label">Scene Description</label><textarea class="scene-desc-input" data-scene="' + key + '">' + scene.desc + '</textarea>';
+      
+      section.appendChild(heading);
+      section.appendChild(titleInput);
+      section.appendChild(descInput);
+      container.appendChild(section);
+    });
+    
+    // Add event listeners
+    document.querySelectorAll('.scene-title-input').forEach(function(input) {
+      input.addEventListener('change', function() {
+        SCENES[this.dataset.scene].title = this.value;
+        saveScenes(SCENES);
+        buildSceneToggles();
+      });
+    });
+    
+    document.querySelectorAll('.scene-desc-input').forEach(function(textarea) {
+      textarea.addEventListener('change', function() {
+        SCENES[this.dataset.scene].desc = this.value;
+        saveScenes(SCENES);
+        buildSceneToggles();
+      });
+    });
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      const target = tab.dataset.tab;
+      document.querySelectorAll('.tab').forEach(function(t) {
+        t.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-content').forEach(function(c) {
+        c.classList.remove('active');
+      });
+      tab.classList.add('active');
+      const targetContent = document.querySelector('[data-content="' + target + '"]');
+      if (targetContent) {
+        targetContent.classList.add('active');
+      }
+    });
+  });
+
+  // Generate prompt
+  function generatePrompt() {
+    const selectedChars = Array.from(document.querySelectorAll('.char-toggle:checked')).map(function(cb) {
+      return cb.dataset.char;
+    });
+    const selectedScenes = Array.from(document.querySelectorAll('.scene-toggle:checked')).map(function(cb) {
+      return cb.dataset.scene;
+    });
+    const selectedThemes = Array.from(document.querySelectorAll('.theme-toggle:checked')).map(function(cb) {
+      return cb.dataset.theme;
+    });
+    const outputType = document.getElementById('output-type').value;
+    const wordCount = document.getElementById('word-count').value;
+    const styleNotes = document.getElementById('style-notes').value;
+    const storyPaste = document.getElementById('story-paste').value;
+    
+    const baseIntro = document.getElementById('base-intro').value;
+    const baseCanon = document.getElementById('base-canon').value;
+    const baseGuidelines = document.getElementById('base-guidelines').value;
+
+    let prompt = baseIntro + '\n\n';
+    
+    // Story structure note - DON'T spoil the ending upfront
+    prompt += '=== NARRATIVE STRUCTURE ===\n\n';
+    prompt += 'This is a mystery story. Do NOT reveal the solution in your opening. Build tension and discovery.\n\n';
+    prompt += 'The story should unfold chronologically:\n';
+    prompt += '1. Introduce Vicky and the Detective at Fog Row\n';
+    prompt += '2. Eleanor Vale arrives seeking help about her husband\'s death\n';
+    prompt += '3. Investigation reveals the locked room mystery\n';
+    prompt += '4. Clues accumulate through séance, forensics, research\n';
+    prompt += '5. The truth emerges through confrontation\n';
+    prompt += '6. Resolution with emotional weight\n\n';
+
+    // Characters
+    if (selectedChars.length > 0) {
+      prompt += '=== CHARACTERS ===\n\n';
+      selectedChars.forEach(function(charKey) {
+        const char = CHARACTERS[charKey];
+        if (char) {
+          prompt += char.name + '\n' + char.desc + '\n\n';
+        }
+      });
+    }
+
+    // Scenes
+    if (selectedScenes.length > 0) {
+      prompt += '=== SCENE MAP (Chronological Order) ===\n\n';
+      selectedScenes.forEach(function(sceneKey) {
+        const scene = SCENES[sceneKey];
+        if (scene) {
+          prompt += scene.title + '\n' + scene.desc + '\n\n';
+        }
+      });
+    }
+
+    // Themes
+    if (selectedThemes.length > 0) {
+      prompt += '=== THEMES & FOCUS ===\n\n';
+      const themeMap = {
+        consent: 'Consent vs Curiosity (No Disassembly Clause)',
+        ambiguity: 'Ambiguity Allowed (seance sincere/performative; spirit as thirst)',
+        ethics: 'Ethics of Invention (suicide to block profit)',
+        minds: 'Different Cognitive Styles: silent-until-prompt (detective), over-narrating anxious inner thoughts (Vicky), externalized fear (voices)',
+        personhood: 'Vicky Personhood and Deep Complex Anxious Inner Life - she reads Royal Society journals on animalcules, fascinated by the near-infinite complexity of cells and tissues, wonders what it means if she does not have a soul'
+      };
+      selectedThemes.forEach(function(theme) {
+        if (themeMap[theme]) {
+          prompt += '• ' + themeMap[theme] + '\n';
+        }
+      });
+      prompt += '\n';
+    }
+
+    // Mystery solution (for the AI to work TOWARD, not reveal upfront)
+    prompt += '=== MYSTERY STRUCTURE (Work toward this revelation, do not spoil it early) ===\n\n';
+    prompt += baseCanon + '\n\n';
+    
+    prompt += 'KEY CLUES TO PLANT:\n';
+    prompt += '• The note uses "noise" but the widow insists Simon always said "din"\n';
+    prompt += '• The door bolt was slid from inside - seemingly impossible\n';
+    prompt += '• Speaking tubes connect rooms in the house\n';
+    prompt += '• Compass behaves strangely near the bolt during the séance\n';
+    prompt += '• Iron filings create patterns pointing to the speaking tube\n';
+    prompt += '• Black enamel flake and rosin dust as physical evidence\n\n';
+
+    // Output format
+    prompt += '=== YOUR TASK ===\n\n';
+    const typeMap = {
+      first: 'Write the FIRST SCENE only - introduce Vicky and the Detective at Fog Row, establish their relationship and the atmosphere. End with Eleanor arriving or about to arrive.',
+      specific: 'Write ONE SPECIFIC SCENE from those selected above',
+      full: 'Write the FULL STORY ARC with all selected scenes in chronological order',
+      character: 'Write a CHARACTER STUDY focusing on internal perspectives',
+      custom: 'Follow the custom request below'
+    };
+    prompt += typeMap[outputType] || typeMap.first;
+    prompt += '\n\nTarget word count: approximately ' + wordCount + ' words\n\n';
+
+    if (styleNotes.trim()) {
+      prompt += 'STYLE NOTES:\n' + styleNotes + '\n\n';
+    }
+
+    if (storyPaste.trim()) {
+      prompt += '=== EXISTING STORY SEGMENT (continue or analyze) ===\n\n' + storyPaste + '\n\n';
+    }
+
+    prompt += baseGuidelines + '\n\n';
+    
+    prompt += '=== CORE THEMES ===\n\n';
+    prompt += 'Personhood exists in the deep complex anxious inner life of Vicky, whereas the detective mind is quiet as an LLM between prompts - just answers the logic (but oddly does care to protect Vicky). Cognitive styles: the silent mind, the anxious internal monologue, the externalized monologue (psychosis). Where is personhood? Vicky when not working is thoroughly preoccupied with life - reading Royal Society journals on animalcules, fascinated by the near-infinite complexity of cells and tissues, wonders what it means if she does not have a soul. It is a time of great wonder - a precipice of promised scientific advances, the stuffy motifs of pomp and society, the question of spirit, and the brink of war. Through wonder and science, do we respect boundaries and keep the strained bonds of doing the right thing?\n\n';
+
+    prompt += '---\n\nBegin your story now. Remember: mystery unfolds gradually, do not reveal the solution early.';
+
+    currentPrompt = prompt;
+    document.getElementById('output').textContent = prompt;
+  }
+
+  // Copy prompt
+  function copyPrompt() {
+    if (!currentPrompt) {
+      alert('Generate a prompt first!');
+      return;
+    }
+    navigator.clipboard.writeText(currentPrompt).then(function() {
+      showToast('Copied to clipboard');
+    });
+  }
+
+  // Launch AI
+  function launchAI(platform) {
+    if (!currentPrompt) {
+      alert('Generate a prompt first!');
+      return;
+    }
+    
+    const platformNames = {
+      claude: 'Claude',
+      gpt4: 'GPT-4',
+      gemini: 'Gemini',
+      grok: 'Grok',
+      deepseek: 'DeepSeek',
+      copilot: 'Copilot',
+      perplexity: 'Perplexity'
+    };
+    
+    const urls = {
+      claude: 'https://claude.ai/new',
+      gpt4: 'https://chat.openai.com/',
+      gemini: 'https://gemini.google.com/',
+      grok: 'https://x.ai/grok',
+      deepseek: 'https://chat.deepseek.com/',
+      copilot: 'https://copilot.microsoft.com/',
+      perplexity: 'https://www.perplexity.ai/'
+    };
+    
+    // Copy to clipboard
+    navigator.clipboard.writeText(currentPrompt).then(function() {
+      // Show modal
+      const modal = document.getElementById('ai-modal');
+      const modalTitle = document.getElementById('modal-platform-name');
+      const modalPrompt = document.getElementById('modal-prompt');
+      const launchBtn = document.getElementById('modal-launch-btn');
+      
+      modalTitle.textContent = 'Launch to ' + platformNames[platform];
+      modalPrompt.textContent = currentPrompt;
+      
+      // Store platform URL for launch button
+      launchBtn.onclick = function() {
+        window.open(urls[platform], '_blank');
+        modal.classList.remove('show');
+        showToast('Opened ' + platformNames[platform]);
+      };
+      
+      modal.classList.add('show');
+    });
+  }
+
+  // Toast
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(function() {
+      toast.classList.remove('show');
+    }, 2000);
+  }
+
+  // Presets
+  function savePreset() {
+    const name = document.getElementById('preset-name').value.trim();
+    if (!name) {
+      alert('Please enter a preset name');
+      return;
+    }
+    
+    const config = getConfig();
+    const presets = JSON.parse(localStorage.getItem('prymis_presets') || '{}');
+    presets[name] = config;
+    localStorage.setItem('prymis_presets', JSON.stringify(presets));
+    
+    document.getElementById('preset-name').value = '';
+    loadPresetList();
+    showToast('Preset saved');
+  }
+
+  function getConfig() {
+    return {
+      characters: Array.from(document.querySelectorAll('.char-toggle:checked')).map(function(cb) {
+        return cb.dataset.char;
+      }),
+      scenes: Array.from(document.querySelectorAll('.scene-toggle:checked')).map(function(cb) {
+        return cb.dataset.scene;
+      }),
+      themes: Array.from(document.querySelectorAll('.theme-toggle:checked')).map(function(cb) {
+        return cb.dataset.theme;
+      }),
+      outputType: document.getElementById('output-type').value,
+      wordCount: document.getElementById('word-count').value,
+      styleNotes: document.getElementById('style-notes').value,
+      storyPaste: document.getElementById('story-paste').value,
+      baseIntro: document.getElementById('base-intro').value,
+      baseCanon: document.getElementById('base-canon').value,
+      baseGuidelines: document.getElementById('base-guidelines').value,
+      images: {
+        vicky: document.getElementById('img-vicky').value,
+        detective: document.getElementById('img-detective').value,
+        study: document.getElementById('img-study').value,
+        seance: document.getElementById('img-seance').value,
+        custom: document.getElementById('img-custom').value
+      },
+      customCharacters: CHARACTERS,
+      customScenes: SCENES
+    };
+  }
+
+  function loadConfig(config) {
+    // Load custom characters and scenes if present
+    if (config.customCharacters) {
+      CHARACTERS = config.customCharacters;
+      saveCharacters(CHARACTERS);
+      buildCharacterToggles();
+      buildCharacterEditors();
+    }
+    
+    if (config.customScenes) {
+      SCENES = config.customScenes;
+      saveScenes(SCENES);
+      buildSceneToggles();
+      buildSceneEditors();
+    }
+    
+    // Characters
+    document.querySelectorAll('.char-toggle').forEach(function(cb) {
+      cb.checked = config.characters.includes(cb.dataset.char);
+    });
+    
+    // Scenes
+    document.querySelectorAll('.scene-toggle').forEach(function(cb) {
+      cb.checked = config.scenes.includes(cb.dataset.scene);
+    });
+    
+    // Themes
+    document.querySelectorAll('.theme-toggle').forEach(function(cb) {
+      cb.checked = config.themes.includes(cb.dataset.theme);
+    });
+    
+    document.getElementById('output-type').value = config.outputType || 'first';
+    document.getElementById('word-count').value = config.wordCount || 2000;
+    document.getElementById('style-notes').value = config.styleNotes || '';
+    document.getElementById('story-paste').value = config.storyPaste || '';
+    
+    if (config.baseIntro) document.getElementById('base-intro').value = config.baseIntro;
+    if (config.baseCanon) document.getElementById('base-canon').value = config.baseCanon;
+    if (config.baseGuidelines) document.getElementById('base-guidelines').value = config.baseGuidelines;
+    
+    if (config.images) {
+      if (config.images.vicky) document.getElementById('img-vicky').value = config.images.vicky;
+      if (config.images.detective) document.getElementById('img-detective').value = config.images.detective;
+      if (config.images.study) document.getElementById('img-study').value = config.images.study;
+      if (config.images.seance) document.getElementById('img-seance').value = config.images.seance;
+      if (config.images.custom) document.getElementById('img-custom').value = config.images.custom;
+    }
+  }
+
+  function loadPresetList() {
+    const presets = JSON.parse(localStorage.getItem('prymis_presets') || '{}');
+    const list = document.getElementById('preset-list');
+    
+    if (Object.keys(presets).length === 0) {
+      list.innerHTML = '<div style="color:var(--text-dim);font-style:italic">No saved presets yet</div>';
+      return;
+    }
+    
+    list.innerHTML = '';
+    Object.keys(presets).forEach(function(name) {
+      const item = document.createElement('div');
+      item.className = 'preset-item';
+      item.innerHTML = '<span>' + name + '</span><div style="display:flex;gap:8px"><button class="btn-ghost btn-small load-preset-btn" data-preset="' + name + '">Load</button><button class="btn-ghost btn-small delete-preset-btn" data-preset="' + name + '">Delete</button></div>';
+      list.appendChild(item);
+    });
+    
+    // Add event listeners
+    document.querySelectorAll('.load-preset-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        loadPresetByName(this.dataset.preset);
+      });
+    });
+    
+    document.querySelectorAll('.delete-preset-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        deletePreset(this.dataset.preset);
+      });
+    });
+  }
+
+  function loadPresetByName(name) {
+    const presets = JSON.parse(localStorage.getItem('prymis_presets') || '{}');
+    if (presets[name]) {
+      loadConfig(presets[name]);
+      showToast('Loaded preset: ' + name);
+    }
+  }
+
+  function deletePreset(name) {
+    if (!confirm('Delete preset "' + name + '"?')) return;
+    const presets = JSON.parse(localStorage.getItem('prymis_presets') || '{}');
+    delete presets[name];
+    localStorage.setItem('prymis_presets', JSON.stringify(presets));
+    loadPresetList();
+    showToast('Preset deleted');
+  }
+
+  function downloadConfig() {
+    const config = getConfig();
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'prymis-config.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Config downloaded');
+  }
+
+  function uploadConfig(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const config = JSON.parse(e.target.result);
+        loadConfig(config);
+        showToast('Config loaded from file');
+      } catch (err) {
+        alert('Invalid JSON file');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetAdvanced() {
+    if (!confirm('Reset all advanced prompts to defaults?')) return;
+    
+    document.getElementById('base-intro').value = 'You are participating in a creative writing contest. The premise is "The Clock & The Thirst" - a Victorian steampunk detective mystery.\n\nLOGLINE: Late-Victorian London. A methodical detective and Vicky, a delicate, over-feeling steampunk android who does not drink, investigate an "impossible" death: a politician found in a bolted study with a pistol. Séances, speaking tubes, magnets, and a museum manuscript point to a staged room—and to the larger question of what counts as a soul.';
+
+    document.getElementById('base-canon').value = 'CANON FACTS (must maintain):\n• The note said "noise"; the widow insists he always wrote "din"\n• Door\'s crossbar bolt was slid from inside; window latch untouched\n• Method: magnet on string pulled through speaking tubes slid the bolt; magnet withdrawn; residual magnetization remains\n• Proofs: compass leans at bolt; iron filings make fern pointing to tube; black enamel flake; rosin dust in tube cap\n• Verdict: suicide with accomplice (secretary staged lock at victim\'s request)\n• Vicky\'s rules: Mind your crown (twice is change); never drink; shun magnets\n• Recurring whispers: "Din, not noise." "Calm without truth is quiet harm."';
+
+    document.getElementById('base-guidelines').value = 'WRITING GUIDELINES:\n• Keep canon facts stable (method, verdict, "din")\n• Use one strong sensory detail per beat\n• Short actions, occasional inner line, then move\n• Show respect: neurodivergence and Vicky\'s personhood are strengths, not jokes\n• Show don\'t tell\n• Plainness over purple: let props do the poetry';
+
+    showToast('Advanced prompts reset to defaults');
+  }
+
+  function resetCharacters() {
+    if (!confirm('Reset all characters to defaults? This will overwrite your custom changes.')) return;
+    CHARACTERS = JSON.parse(JSON.stringify(DEFAULT_CHARACTERS));
+    saveCharacters(CHARACTERS);
+    buildCharacterToggles();
+    buildCharacterEditors();
+    showToast('Characters reset to defaults');
+  }
+
+  function resetScenes() {
+    if (!confirm('Reset all scenes to defaults? This will overwrite your custom changes.')) return;
+    SCENES = JSON.parse(JSON.stringify(DEFAULT_SCENES));
+    saveScenes(SCENES);
+    buildSceneToggles();
+    buildSceneEditors();
+    showToast('Scenes reset to defaults');
+  }
+
+  // Event listeners
+  document.getElementById('generate-btn').addEventListener('click', generatePrompt);
+  document.getElementById('copy-btn').addEventListener('click', copyPrompt);
+  document.getElementById('save-preset-btn').addEventListener('click', savePreset);
+  document.getElementById('download-config-btn').addEventListener('click', downloadConfig);
+  document.getElementById('upload-json').addEventListener('change', uploadConfig);
+  document.getElementById('reset-advanced-btn').addEventListener('click', resetAdvanced);
+  document.getElementById('reset-chars-btn').addEventListener('click', resetCharacters);
+  document.getElementById('reset-scenes-btn').addEventListener('click', resetScenes);
+  
+  // AI platform buttons
+  document.querySelectorAll('.ai-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      launchAI(this.dataset.platform);
+    });
+  });
+
+  // Modal handlers
+  document.getElementById('modal-close').addEventListener('click', function() {
+    document.getElementById('ai-modal').classList.remove('show');
+  });
+  
+  document.getElementById('modal-cancel').addEventListener('click', function() {
+    document.getElementById('ai-modal').classList.remove('show');
+  });
+  
+  document.getElementById('modal-copy-again').addEventListener('click', function() {
+    navigator.clipboard.writeText(currentPrompt).then(function() {
+      showToast('Copied to clipboard');
+    });
+  });
+  
+  // Close modal on background click
+  document.getElementById('ai-modal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('show');
+    }
+  });
+
+  // Init
+  buildCharacterToggles();
+  buildSceneToggles();
+  buildCharacterEditors();
+  buildSceneEditors();
+  loadPresetList();
+
+})();
+</script>
+</body>
+</html>
